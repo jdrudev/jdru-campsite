@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Jdru Campsite
+## Notes: Spots a nearby campfire and helps you rest at it.
+## Author: jdrudev
+## Version: @project-version@
+## IconTexture: Interface\Icons\Spell_Fire_Fire
+## SavedVariables: JdruCampsiteDB
+
+Core.lua
+Icon.lua
+Minimap.lua
+Options.lua

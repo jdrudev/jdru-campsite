@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- glyph: campfire -->
+  <rect width="128" height="128" rx="28" fill="#E6007A"/>
+  <g fill="#FFFFFF">
+    <rect x="24" y="92" width="80" height="12" rx="6" transform="rotate(12 64 98)"/>
+    <rect x="24" y="92" width="80" height="12" rx="6" transform="rotate(-12 64 98)"/>
+    <path d="M64 18 C70 34 88 42 88 62 A24 24 0 0 1 40 62 C40 50 48 46 50 36 C56 40 58 44 58 48 C64 40 66 30 64 18 Z"/>
+    <path fill="#E6007A" d="M64 54 C70 62 74 66 74 72 A10 10 0 0 1 54 72 C54 66 60 62 64 54 Z"/>
+  </g>
+</svg>
