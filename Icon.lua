@@ -249,7 +249,8 @@ ns.RegisterEvents(ev, "PLAYER_LOGIN")
 ev:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_LOGIN" then
         Build()
-        ns.RegisterEvents(self, "UNIT_AURA", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+        ns.RegisterUnitEvents(self, "player", "UNIT_AURA") -- only yours: other units' never reach Lua
+        ns.RegisterEvents(self, "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
             "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED",
             "ADDON_RESTRICTION_STATE_CHANGED")
     elseif event == "UNIT_AURA" then

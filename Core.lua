@@ -41,6 +41,19 @@ function ns.RegisterEvents(frame, ...)
     return n
 end
 
+-- The same for one unit's events: the game drops other units' events before they
+-- reach Lua, which is far cheaper than filtering them.
+-- (Reference copies: the new-wow-addon skill's template/Core.lua.)
+function ns.RegisterUnitEvents(frame, unit, ...)
+    local valid = C_EventUtils and C_EventUtils.IsEventValid
+    local n = 0
+    for i = 1, select("#", ...) do
+        local e = select(i, ...)
+        if (not valid or valid(e)) and pcall(frame.RegisterUnitEvent, frame, e, unit) then n = n + 1 end
+    end
+    return n
+end
+
 -- A value that's safe to compare or print: nil if the game keeps it secret
 function ns.Plain(v)
     if issecretvalue and issecretvalue(v) then return nil end

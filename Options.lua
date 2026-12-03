@@ -101,7 +101,11 @@ local function Register()
 end
 
 function ns.OpenOptions()
-    if not category or InCombatLockdown() then return end -- the panel is restricted in combat
+    if not category then return end
+    if InCombatLockdown() then -- opening the panel is restricted in combat
+        ns.Print("the options can't open in combat.")
+        return
+    end
     if Settings and Settings.OpenToCategory and category.GetID then
         Settings.OpenToCategory(category:GetID())
     elseif InterfaceOptionsFrame_OpenToCategory then
