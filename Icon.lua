@@ -95,6 +95,7 @@ function ns.Refresh()
     if not button or InCombatLockdown() then return end
     mover:SetShown(editing or testing)
     mover.label:SetShown(editing)
+    mover.selection:SetShown(editing)
     mover:EnableMouse(editing)
 
     -- Edit Mode swaps in made-up auras, so nothing is read while it's open
@@ -159,6 +160,7 @@ local function SetEditing(on)
         mover.cooldown:Clear()
     end
     mover:SetShown(on or testing) -- a plain frame, so this is safe in combat too
+    mover.selection:SetShown(on)
     ns.Refresh()
 end
 
@@ -182,24 +184,74 @@ end
 ---------------------------------------------------------------------------
 -- Frames
 ---------------------------------------------------------------------------
+local function HasAtlas(name)
+    return C_Texture ~= nil and type(ns.Call(C_Texture.GetAtlasInfo, name)) == "table"
+end
+
+-- The action bar's frame when the game has it, else the older square slot art
+local MODERN = HasAtlas("UI-HUD-ActionBar-IconFrame")
+
 local function Decorate(frame)
     frame:SetSize(SIZE, SIZE)
     frame:SetClampedToScreen(true)
-    local border = frame:CreateTexture(nil, "BACKGROUND")
-    border:SetPoint("TOPLEFT", -2, 2)
-    border:SetPoint("BOTTOMRIGHT", 2, -2)
-    border:SetColorTexture(0, 0, 0, 0.8)
-    local texture = frame:CreateTexture(nil, "ARTWORK")
+    local texture = frame:CreateTexture(nil, "BACKGROUND")
     texture:SetAllPoints()
     texture:SetTexture(ns.ADDON_ICON)
-    texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     frame.texture = texture
+
+    local edge = frame:CreateTexture(nil, "OVERLAY")
+    if MODERN then
+        edge:SetAtlas("UI-HUD-ActionBar-IconFrame")
+        edge:SetPoint("TOPLEFT")
+        edge:SetSize(SIZE + 1, SIZE + 1) -- as the action bar sizes it against its button
+        if frame.CreateMaskTexture and HasAtlas("UI-HUD-ActionBar-IconFrame-Mask") then
+            local mask = frame:CreateMaskTexture()
+            mask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", false)
+            mask:SetAllPoints(texture)
+            texture:AddMaskTexture(mask)
+        else
+            texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        end
+    else
+        texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        edge:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+        edge:SetPoint("CENTER")
+        edge:SetSize(SIZE * 64 / 36, SIZE * 64 / 36) -- the slot art is 64 to a 36 button
+    end
+    frame.edge = edge
     local cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
     cooldown:SetAllPoints()
     cooldown:SetDrawEdge(true)
     cooldown:SetHideCountdownNumbers(false)
     cooldown:EnableMouse(false)
     frame.cooldown = cooldown
+end
+
+-- The blue box Edit Mode draws round the game's own frames, shown while editing.
+-- Blizzard's layout when the game has it, else a plain blue edge.
+local function Selection(frame)
+    local made, sel = pcall(CreateFrame, "Frame", nil, frame, "NineSliceCodeTemplate")
+    if not made then sel = CreateFrame("Frame", nil, frame) end
+    sel:SetPoint("TOPLEFT", -6, 6)
+    sel:SetPoint("BOTTOMRIGHT", 6, -6)
+    sel:SetFrameLevel(frame:GetFrameLevel() + 5)
+    sel:EnableMouse(false)
+    local ok = NineSliceUtil and EditModeSystemSelectionLayout
+        and pcall(NineSliceUtil.ApplyLayout, sel, EditModeSystemSelectionLayout, "editmode-actionbar-highlight")
+    if not ok then
+        local function Edge(a1, a2, w, h)
+            local t = sel:CreateTexture(nil, "OVERLAY")
+            t:SetColorTexture(0.25, 0.6, 1, 0.9)
+            t:SetPoint(a1); t:SetPoint(a2)
+            if w then t:SetWidth(w) else t:SetHeight(h) end
+        end
+        Edge("TOPLEFT", "TOPRIGHT", nil, 2)
+        Edge("BOTTOMLEFT", "BOTTOMRIGHT", nil, 2)
+        Edge("TOPLEFT", "BOTTOMLEFT", 2)
+        Edge("TOPRIGHT", "BOTTOMRIGHT", 2)
+    end
+    sel:Hide()
+    return sel
 end
 
 local function Build()
@@ -209,7 +261,14 @@ local function Build()
     button:RegisterForClicks("LeftButtonUp")
     button:SetAttribute("useOnKeyDown", false) -- act on release whatever the player's key setting
     button:SetAttribute("macrotext", (EMOTE87_TOKEN == "SIT" and EMOTE87_CMD1) or "/sit")
-    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    if MODERN and button.SetHighlightAtlas and HasAtlas("UI-HUD-ActionBar-IconFrame-Mouseover") then
+        button:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
+        button:GetHighlightTexture():ClearAllPoints()
+        button:GetHighlightTexture():SetPoint("TOPLEFT")
+        button:GetHighlightTexture():SetSize(SIZE + 1, SIZE + 1)
+    else
+        button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    end
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(ns.TITLE)
@@ -236,6 +295,7 @@ local function Build()
     mover.label = mover:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     mover.label:SetPoint("TOP", mover, "BOTTOM", 0, -4)
     mover.label:SetText("Campsite: drag to move")
+    mover.selection = Selection(mover)
     Place()
 
     if EventRegistry and EventRegistry.RegisterCallback then
