@@ -4,6 +4,7 @@
 ## Category: Jdru
 ## Author: jdrudev
 ## Version: @project-version@
+## X-Curse-Project-ID: 1849605
 ## IconTexture: Interface\Icons\Spell_Fire_Fire
 ## SavedVariables: JdruCampsiteDB
 
