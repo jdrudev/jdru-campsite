@@ -17,7 +17,7 @@ local DEFAULTS = {
     mode = "nearby", -- "nearby": only near a campfire. "reminder": whenever Camp Benefits is missing
     sound = true,
     minimap = true,
-    minimapAngle = 215, -- degrees around the minimap
+    minimapAngle = 225, -- degrees around the minimap: bottom-left, the usual spot for addon buttons
     x = 0, y = -140, -- the icon, from the middle of the screen
 }
 
