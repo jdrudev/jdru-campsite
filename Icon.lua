@@ -190,6 +190,14 @@ end
 
 -- The action bar's frame when the game has it, else the older square slot art
 local MODERN = HasAtlas("UI-HUD-ActionBar-IconFrame")
+-- Laid out as ActionButtonTemplate.xml lays out its 45 px button, scaled to SIZE:
+-- the frame is 46 by 45 from the top left, the mask its own atlas size round the icon's middle
+local K = SIZE / 45
+
+local function AtlasSize(name)
+    local info = C_Texture and ns.Call(C_Texture.GetAtlasInfo, name)
+    if type(info) == "table" and info.width and info.height then return info.width * K, info.height * K end
+end
 
 local function Decorate(frame)
     frame:SetSize(SIZE, SIZE)
@@ -203,11 +211,13 @@ local function Decorate(frame)
     if MODERN then
         edge:SetAtlas("UI-HUD-ActionBar-IconFrame")
         edge:SetPoint("TOPLEFT")
-        edge:SetSize(SIZE + 1, SIZE + 1) -- as the action bar sizes it against its button
-        if frame.CreateMaskTexture and HasAtlas("UI-HUD-ActionBar-IconFrame-Mask") then
+        edge:SetSize(46 * K, 45 * K)
+        local mw, mh = AtlasSize("UI-HUD-ActionBar-IconFrame-Mask")
+        if frame.CreateMaskTexture and mw then
             local mask = frame:CreateMaskTexture()
             mask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", false)
-            mask:SetAllPoints(texture)
+            mask:SetPoint("CENTER", texture)
+            mask:SetSize(mw, mh)
             texture:AddMaskTexture(mask)
         else
             texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -265,7 +275,7 @@ local function Build()
         button:SetHighlightAtlas("UI-HUD-ActionBar-IconFrame-Mouseover", "ADD")
         button:GetHighlightTexture():ClearAllPoints()
         button:GetHighlightTexture():SetPoint("TOPLEFT")
-        button:GetHighlightTexture():SetSize(SIZE + 1, SIZE + 1)
+        button:GetHighlightTexture():SetSize(46 * K, 45 * K)
     else
         button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     end
